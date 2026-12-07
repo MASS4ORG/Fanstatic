@@ -20,6 +20,7 @@
         <PackageReference Include="Nuke.Common" Version="10.1.0" />
         <!-- overriding these packages to avoid multiple warnings -->
         <PackageReference Include="NuGet.Packaging" Version="8.0.0" />
+        <PackageReference Include="Serilog" Version="4.4.2" />
         <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
     </ItemGroup>
     <ItemGroup>
