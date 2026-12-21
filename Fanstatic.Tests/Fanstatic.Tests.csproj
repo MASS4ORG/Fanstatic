@@ -14,9 +14,9 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0"/>
         <PackageReference Include="NSubstitute" Version="6.2.0"/>
-        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.0"/>
+        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1"/>
         <PackageReference Include="Serilog.Sinks.InMemory" Version="2.0.0"/>
-        <PackageReference Include="xunit.v3" Version="4.0.3"/>
+        <PackageReference Include="xunit.v3" Version="4.0.4"/>
     </ItemGroup>
 
     <ItemGroup>
