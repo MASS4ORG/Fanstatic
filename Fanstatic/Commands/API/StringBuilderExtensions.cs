@@ -1,5 +1,6 @@
 using System.Text;
 using Fanstatic.Commands.API.APIModels;
+using Fanstatic.Helpers;
 
 namespace Fanstatic.Commands.API;
 
@@ -28,6 +29,32 @@ public static class StringBuilderExtensions
         return sb.AppendLine("---")
             .AppendLine($"Title: \"{title}\"")
             .AppendLine($"Type: {type}")
+            .AppendLine($"Created: \"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\"")
+            .AppendLine("Params:")
+            .AppendLines(parameters.Select(p => $"  {p.key}: \"{p.value}\""))
+            .AppendLine("---")
+            .AppendLine();
+    }
+
+    /// <summary>
+    /// Appends front matter metadata to the beginning of a StringBuilder instance, including an explicit
+    /// page URL so that generated pages with the same title still get unique permalinks.
+    /// </summary>
+    /// <param name="sb">The <see cref="StringBuilder" /> instance to which the front matter is appended.</param>
+    /// <param name="title">The title to be included in the front matter.</param>
+    /// <param name="type">The type to be included in the front matter.</param>
+    /// <param name="url">The root-relative URL of the page.</param>
+    /// <param name="parameters">An optional list of key-value pairs representing additional metadata parameters.</param>
+    /// <returns>The modified <see cref="StringBuilder" /> instance with the appended front matter.</returns>
+    public static StringBuilder AppendFrontMatter(this StringBuilder sb, string title, string type, string url,
+        params (string key, string value)[] parameters)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+
+        return sb.AppendLine("---")
+            .AppendLine($"Title: \"{title}\"")
+            .AppendLine($"Type: {type}")
+            .AppendLine($"Url: \"{url}\"")
             .AppendLine($"Created: \"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\"")
             .AppendLine("Params:")
             .AppendLines(parameters.Select(p => $"  {p.key}: \"{p.value}\""))
@@ -217,21 +244,19 @@ public static class StringBuilderExtensions
     /// </summary>
     /// <param name="sb">The <see cref="StringBuilder"/> instance to which the type list is appended.</param>
     /// <param name="classes">A list of <see cref="ClassInfo"/> objects representing the types to be included in the list.</param>
+    /// <param name="options">The options for generating the API documentation.</param>
     /// <returns>The modified <see cref="StringBuilder"/> instance with the appended type list.</returns>
-    public static StringBuilder AppendTypeList(this StringBuilder sb, List<ClassInfo> classes)
+    public static StringBuilder AppendTypeList(this StringBuilder sb, List<ClassInfo> classes,
+        ApiGeneratorOptions options)
     {
         var sortedClasses = classes.OrderBy(c => c.Name);
         return sb.AppendLines(sortedClasses.Select(classInfo =>
         {
             var icon = GetTypeIcon(classInfo);
-            var fileName = GetTypeFileName(classInfo);
 
-            return $"- {icon} [{classInfo.Name}](./{fileName})";
+            return $"- {icon} [{classInfo.Name}]({ApiPageUrl(options, classInfo.FullName)})";
         }));
     }
-
-    static string GetTypeFileName(ClassInfo classInfo) =>
-        $"{classInfo.Name.ToLower()}";
 
     /// <summary>
     /// Appends a list of namespaces and their associated classes to a StringBuilder instance.
@@ -260,7 +285,29 @@ public static class StringBuilderExtensions
     }
 
     static string NamespaceLink(string namespaceName, ApiGeneratorOptions options) =>
-        $"/{options.Output}/{namespaceName.ToLower()}";
+        ApiPageUrl(options, namespaceName);
+
+    /// <summary>
+    /// Converts a dotted namespace or type full name into a URL path that mirrors the namespace hierarchy,
+    /// giving same-named types in different namespaces distinct URLs.
+    /// </summary>
+    /// <param name="fullName">The dotted full name, for example <c>Gaya.Host.Entry</c>.</param>
+    /// <returns>A lowercase URL path, for example <c>gaya/host/entry</c>.</returns>
+    public static string FullNameToUrlPath(string fullName) =>
+        string.Join('/', fullName.Split('.').Select(segment => UrlExtension.ConvertToUrlFriendly(segment)));
+
+    /// <summary>
+    /// Builds the root-relative URL of a generated API page from the full name of its namespace or type.
+    /// </summary>
+    /// <param name="options">The options for generating the API documentation.</param>
+    /// <param name="fullName">The dotted full name of the namespace or type.</param>
+    /// <returns>The root-relative page URL, for example <c>/api/gaya/host/entry/</c>.</returns>
+    public static string ApiPageUrl(ApiGeneratorOptions options, string fullName)
+    {
+        var prefix = UrlExtension.NormalizeToUnix(options.Output).Trim('/');
+        var path = FullNameToUrlPath(fullName);
+        return string.IsNullOrEmpty(prefix) ? $"/{path}/" : $"/{prefix}/{path}/";
+    }
 
     static StringBuilder AppendOptionalSection(this StringBuilder sb, string header, string? content) =>
         string.IsNullOrEmpty(content)

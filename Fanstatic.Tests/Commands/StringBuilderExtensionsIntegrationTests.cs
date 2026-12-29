@@ -49,7 +49,7 @@ public class StringBuilderExtensionsIntegrationTests
         Assert.Contains("Title: \"class SampleClass\"", markdown, StringComparison.InvariantCulture);
         Assert.Contains("Type: class", markdown, StringComparison.InvariantCulture);
         Assert.Contains("# SampleClass", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("- **Namespace:** [TestProject.Models](/api/testproject.models)", markdown,
+        Assert.Contains("- **Namespace:** [TestProject.Models](/api/testproject/models/)", markdown,
             StringComparison.InvariantCulture);
         Assert.Contains("- **Source File:** SampleClass.cs", markdown, StringComparison.InvariantCulture);
         Assert.Contains("sample class used for testing", markdown, StringComparison.InvariantCulture);
@@ -226,7 +226,7 @@ public class StringBuilderExtensionsIntegrationTests
             .AppendLine()
             .AppendLine("## All Types")
             .AppendLine()
-            .AppendTypeList(result.AllClasses);
+            .AppendTypeList(result.AllClasses, _options);
 
         var markdown = sb.ToString();
 
@@ -234,15 +234,15 @@ public class StringBuilderExtensionsIntegrationTests
         Assert.Contains("Title: \"API Documentation\"", markdown, StringComparison.InvariantCulture);
         Assert.Contains("Type: api-overview", markdown, StringComparison.InvariantCulture);
         Assert.Contains("## Namespaces", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("- [TestProject.Models](/api/testproject.models)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("- [TestProject.Services](/api/testproject.services)", markdown,
+        Assert.Contains("- [TestProject.Models](/api/testproject/models/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("- [TestProject.Services](/api/testproject/services/)", markdown,
             StringComparison.InvariantCulture);
         Assert.Contains("## All Types", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🄲 [SampleClass](./sampleclass)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🅁 [UserRecord](./userrecord)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🅂 [Dimensions](./dimensions)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🄴 [SampleStatus](./samplestatus)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🄸 [IDataService](./idataservice)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🄲 [SampleClass](/api/testproject/models/sampleclass/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🅁 [UserRecord](/api/testproject/models/userrecord/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🅂 [Dimensions](/api/testproject/models/dimensions/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🄴 [SampleStatus](/api/testproject/models/samplestatus/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🄸 [IDataService](/api/testproject/services/idataservice/)", markdown, StringComparison.InvariantCulture);
     }
 
     /// <summary>Confirms that a namespace page links to each type declared in that namespace.</summary>
@@ -261,7 +261,7 @@ public class StringBuilderExtensionsIntegrationTests
             .AppendLine()
             .AppendLine("Types in this namespace:")
             .AppendLine()
-            .AppendTypeList(modelsNamespace);
+            .AppendTypeList(modelsNamespace, _options);
 
         var markdown = sb.ToString();
 
@@ -270,9 +270,9 @@ public class StringBuilderExtensionsIntegrationTests
         Assert.Contains("Type: namespace", markdown, StringComparison.InvariantCulture);
         Assert.Contains("# TestProject.Models", markdown, StringComparison.InvariantCulture);
         Assert.Contains("Types in this namespace:", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🄲 [SampleClass](./sampleclass)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🅁 [UserRecord](./userrecord)", markdown, StringComparison.InvariantCulture);
-        Assert.Contains("🄴 [SampleStatus](./samplestatus)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🄲 [SampleClass](/api/testproject/models/sampleclass/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🅁 [UserRecord](/api/testproject/models/userrecord/)", markdown, StringComparison.InvariantCulture);
+        Assert.Contains("🄴 [SampleStatus](/api/testproject/models/samplestatus/)", markdown, StringComparison.InvariantCulture);
     }
 
     /// <summary>Confirms that a method with optional parameters is documented with its signature, parameter defaults, and return type.</summary>

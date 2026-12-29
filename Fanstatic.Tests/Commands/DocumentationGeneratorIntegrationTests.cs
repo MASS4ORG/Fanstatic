@@ -124,6 +124,61 @@ public class DocumentationGeneratorIntegrationTests : CodeAnalysisTestBase
         Directory.Delete(outputPath, recursive: true);
     }
 
+    /// <summary>Confirms that same-named types in different namespaces, and a type named like its namespace,
+    /// get distinct page URLs in the generated front matter instead of colliding title-based permalinks.</summary>
+    [Fact]
+    public async Task DocumentationGeneratorShouldEmitUniqueUrlsForSameNamedTypes()
+    {
+        // Arrange
+        var outputPath = Path.Combine(Path.GetTempPath(), "test-docs-" + Guid.NewGuid().ToString("N")[..8]);
+
+        var options = new ApiGeneratorOptions
+        {
+            Output = "api",
+            OutputPolicy = OutputPolicy.Delete
+        };
+
+        var logger = new LoggerConfiguration().CreateLogger();
+
+        var entryAlpha = new ClassInfo { Name = "Entry", FullName = "Alpha.Entry", Namespace = "Alpha", TypeKind = "class" };
+        var entryBeta = new ClassInfo { Name = "Entry", FullName = "Beta.Entry", Namespace = "Beta", TypeKind = "class" };
+        var buildClass = new ClassInfo { Name = "Build", FullName = "Build.Build", Namespace = "Build", TypeKind = "class" };
+
+        var structure = new ProjectStructure
+        {
+            AllClasses = [entryAlpha, entryBeta, buildClass],
+            NamespaceClasses = new Dictionary<string, List<ClassInfo>>
+            {
+                ["Alpha"] = [entryAlpha],
+                ["Beta"] = [entryBeta],
+                ["Build"] = [buildClass]
+            }
+        };
+
+        var generator = new DocumentationGenerator(outputPath, OutputPolicy.Delete, logger);
+
+        // Act
+        await generator.GenerateDocumentationAsync(structure, options);
+
+        // Assert
+        var alphaEntry = await File.ReadAllTextAsync(Path.Combine(outputPath, "Alpha_Entry.md"),
+            TestContext.Current.CancellationToken);
+        var betaEntry = await File.ReadAllTextAsync(Path.Combine(outputPath, "Beta_Entry.md"),
+            TestContext.Current.CancellationToken);
+        var buildClassContent = await File.ReadAllTextAsync(Path.Combine(outputPath, "Build_Build.md"),
+            TestContext.Current.CancellationToken);
+        var buildNamespace = await File.ReadAllTextAsync(Path.Combine(outputPath, "Build.md"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains("Url: \"/api/alpha/entry/\"", alphaEntry, StringComparison.Ordinal);
+        Assert.Contains("Url: \"/api/beta/entry/\"", betaEntry, StringComparison.Ordinal);
+        Assert.Contains("Url: \"/api/build/build/\"", buildClassContent, StringComparison.Ordinal);
+        Assert.Contains("Url: \"/api/build/\"", buildNamespace, StringComparison.Ordinal);
+
+        // Cleanup
+        Directory.Delete(outputPath, recursive: true);
+    }
+
     /// <summary>Confirms that the index reports the merged type count.</summary>
     [Fact]
     public async Task DocumentationGeneratorShouldGenerateCorrectCounts()

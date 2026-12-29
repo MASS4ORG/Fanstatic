@@ -66,7 +66,7 @@ public class DocumentationGenerator
         // Generate namespace documentation files
         var groupedNamespaces = PartialClassMerger.GroupNamespaceClasses(structure.NamespaceClasses);
         await groupedNamespaces
-            .Select(async kvp => await GenerateAndWriteNamespaceDocumentationAsync(kvp.Key, kvp.Value))
+            .Select(async kvp => await GenerateAndWriteNamespaceDocumentationAsync(kvp.Key, kvp.Value, options))
             .ToArray()
             .WhenAll();
 
@@ -81,10 +81,11 @@ public class DocumentationGenerator
             $"{classInfo.FullName.Replace('.', '_')}.md",
             GenerateClassContent(classInfo, options));
 
-    async Task GenerateAndWriteNamespaceDocumentationAsync(string namespaceName, List<ClassInfo> classes) =>
+    async Task GenerateAndWriteNamespaceDocumentationAsync(string namespaceName, List<ClassInfo> classes,
+        ApiGeneratorOptions options) =>
         await WriteFileAsync(
             $"{namespaceName.Replace('.', '_')}.md",
-            GenerateNamespaceContent(namespaceName, classes));
+            GenerateNamespaceContent(namespaceName, classes, options));
 
     async Task GenerateAndWriteIndexAsync(ProjectStructure structure, ApiGeneratorOptions options) =>
         await WriteFileAsync("_index.md", GenerateIndexContent(structure, options));
@@ -98,7 +99,7 @@ public class DocumentationGenerator
 
     static string GenerateClassContent(ClassInfo classInfo, ApiGeneratorOptions options) =>
         new StringBuilder()
-            .AppendFrontMatter(classInfo.Name, "api",
+            .AppendFrontMatter(classInfo.Name, "api", StringBuilderExtensions.ApiPageUrl(options, classInfo.FullName),
                 ("type", classInfo.Name),
                 ("namespace", classInfo.Namespace),
                 ("symbol", classInfo.TypeKind),
@@ -112,9 +113,10 @@ public class DocumentationGenerator
             .AppendMethods(classInfo)
             .ToString();
 
-    static string GenerateNamespaceContent(string namespaceName, List<ClassInfo> classes) =>
+    static string GenerateNamespaceContent(string namespaceName, List<ClassInfo> classes,
+        ApiGeneratorOptions options) =>
         new StringBuilder()
-            .AppendFrontMatter(namespaceName, "api",
+            .AppendFrontMatter(namespaceName, "api", StringBuilderExtensions.ApiPageUrl(options, namespaceName),
                 ("type", namespaceName),
                 ("namespace", namespaceName),
                 ("symbol", "namespace"))
@@ -122,7 +124,7 @@ public class DocumentationGenerator
             .AppendLine()
             .AppendLine("## Types")
             .AppendLine()
-            .AppendTypeList(classes)
+            .AppendTypeList(classes, options)
             .ToString();
 
     static string GenerateIndexContent(ProjectStructure structure, ApiGeneratorOptions options)
