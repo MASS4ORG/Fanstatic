@@ -395,6 +395,50 @@
           "createMedianMilliseconds": 513
         }
       ]
+    },
+    {
+      "version": "7.6.1",
+      "recordedAtUtc": "2026-12-29T20:38:43.8381432+00:00",
+      "source": "GitHub Actions",
+      "runner": "runnervmee2he",
+      "sdkVersion": "11.0.101",
+      "runtimeVersion": "11.0.1",
+      "runtimeIdentifier": "linux-x64",
+      "architecture": "X64",
+      "processorCount": 2,
+      "runsPerScenario": 5,
+      "scenarios": [
+        {
+          "name": "1000-posts-sidebar-off",
+          "parseMedianMilliseconds": 80,
+          "createMedianMilliseconds": 217
+        },
+        {
+          "name": "1000-posts-sidebar-on",
+          "parseMedianMilliseconds": 81,
+          "createMedianMilliseconds": 212
+        },
+        {
+          "name": "2000-posts-sidebar-off",
+          "parseMedianMilliseconds": 114,
+          "createMedianMilliseconds": 437
+        },
+        {
+          "name": "2000-posts-sidebar-on",
+          "parseMedianMilliseconds": 113,
+          "createMedianMilliseconds": 289
+        },
+        {
+          "name": "4000-posts-sidebar-off",
+          "parseMedianMilliseconds": 209,
+          "createMedianMilliseconds": 619
+        },
+        {
+          "name": "4000-posts-sidebar-on",
+          "parseMedianMilliseconds": 211,
+          "createMedianMilliseconds": 541
+        }
+      ]
     }
   ]
 }
